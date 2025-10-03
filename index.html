@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueThreads - Final Store</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #1d3557;   /* Biru Navy */
+            --primary-hover: #11233d;   /* Biru Navy (Lebih Gelap) */
+            --secondary-color: #6c757d; /* Abu-abu */
+            --background-color: #f8f9fa; /* Latar Belakang Putih Pucat */
+            --surface-color: #ffffff;   /* Permukaan Putih Bersih */
+            --text-color: #212529;       /* Teks Hitam Lembut */
+            --border-color: #dee2e6;     /* Garis Abu-abu Muda */
+            --header-height: 70px;
+            --border-radius: 8px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--background-color); color: var(--text-color); line-height: 1.6; opacity: 0; transition: opacity 0.5s ease-in; }
+        body.loaded { opacity: 1; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+        a { text-decoration: none; color: var(--primary-color); transition: color 0.3s; }
+        ul { list-style: none; }
+
+        #preloader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--surface-color); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease, visibility 0.5s ease; }
+        #preloader.hidden { opacity: 0; visibility: hidden; }
+        .spinner { width: 50px; height: 50px; border: 5px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .main-header, .sidebar, .product-grid-container { animation: fadeInUp 0.6s ease-out both; }
+        .sidebar { animation-delay: 0.1s; }
+        .product-grid-container { animation-delay: 0.2s; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .main-header { background-color: var(--surface-color); box-shadow: var(--shadow); height: var(--header-height); display: flex; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .main-header .container { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .logo { font-size: 1.8rem; font-weight: 700; color: var(--text-color); }
+        .logo span { color: var(--primary-color); }
+        .search-bar { position: relative; width: 350px; }
+        .search-bar input { width: 100%; padding: 0.6rem 2.5rem 0.6rem 1rem; border: 1px solid var(--border-color); border-radius: 20px; font-family: 'Poppins', sans-serif; }
+        .search-bar .search-icon { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--secondary-color); }
+        .main-nav ul { display: flex; gap: 1.5rem; align-items: center; }
+        #cart-count { background-color: #dc3545; color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 50%; position: relative; top: -8px; left: -4px; }
+        #auth-container { position: relative; }
+        #auth-container a#auth-link { display: flex; align-items: center; gap: 0.75rem; color: var(--secondary-color); font-weight: 500;}
+        .profile-pic { width: 32px; height: 32px; background-color: var(--border-color); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--secondary-color); }
+        .account-dropdown { position: absolute; top: 150%; right: 0; background-color: var(--surface-color); border-radius: var(--border-radius); box-shadow: var(--shadow); padding: 0.5rem 0; width: 200px; z-index: 1001; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.3s ease; }
+        #auth-container:hover .account-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .account-dropdown ul li a { display: block; padding: 0.75rem 1.5rem; color: var(--text-color); }
+        .account-dropdown ul li a:hover { background-color: var(--background-color); }
+        .account-dropdown ul li a i { width: 20px; margin-right: 0.5rem; color: var(--secondary-color); }
+
+        .main-content-area { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; padding-top: 2rem; align-items: flex-start; }
+        .sidebar { position: sticky; top: calc(var(--header-height) + 2rem); max-height: calc(100vh - var(--header-height) - 4rem); overflow-y: auto; padding-right: 10px; }
+        .sidebar-inner { display: flex; flex-direction: column; gap: 1.5rem; }
+        .sidebar-widget { background: var(--surface-color); padding: 1.5rem; border-radius: var(--border-radius); box-shadow: var(--shadow); }
+        
+        .hero-banner img { width: 100%; border-radius: var(--border-radius); margin-bottom: 1rem; }
+        .welcome-text { text-align: center; font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
+        .info-line { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--secondary-color); margin-bottom: 0.5rem; }
+        .info-line i { width: 15px; text-align: center; }
+        .promo-highlight { background-color: #fff3cd; color: #664d03; border: 1px solid #ffecb5; padding: 0.5rem; border-radius: 4px; font-size: 0.85rem; text-align: center; margin: 1rem 0; }
+        .social-icons { display: flex; justify-content: center; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem; }
+        .social-icons a { font-size: 1.3rem; color: var(--secondary-color); transition: color 0.3s; }
+        .social-icons a:hover { color: var(--primary-color); }
+        .widget-title { font-size: 1.2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); }
+        .category-list li a, .promo-list li a { display: block; padding: 0.5rem 0; color: var(--secondary-color); font-weight: 500; transition: all 0.2s ease; }
+        .category-list li a.active, .promo-list li a.active, .category-list li a:hover, .promo-list li a:hover { color: var(--primary-color); transform: translateX(5px); }
+        .filter-group { margin-top: 1rem; }
+        .filter-group h4 { font-size: 1rem; margin-bottom: 0.75rem; }
+        .filter-group label { display: block; margin-bottom: 0.5rem; cursor: pointer; }
+        .filter-colors { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .color-swatch { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid var(--border-color); transition: transform 0.2s, border-color 0.2s; }
+        .color-swatch:hover { transform: scale(1.1); }
+        .color-swatch.active { border-color: var(--primary-color); transform: scale(1.1); }
+
+        #page-title { margin-bottom: 1.5rem; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .product-card { background-color: var(--surface-color); border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.3s, box-shadow 0.3s; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .product-image-container { width: 100%; height: 280px; position: relative; }
+        .product-image { width: 100%; height: 100%; object-fit: cover; }
+        .product-badge { position: absolute; top: 10px; left: 10px; background-color: #dc3545; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 500; }
+        .wishlist-btn { position: absolute; top: 10px; right: 10px; background: rgba(255, 255, 255, 0.8); border-radius: 50%; width: 35px; height: 35px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 1.2rem; color: var(--secondary-color); transition: all 0.3s; }
+        .wishlist-btn:hover { background: white; transform: scale(1.1); }
+        .wishlist-btn.loved { color: #ff4d4d; }
+        .product-info { padding: 1rem; }
+        .product-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .product-price { font-size: 1.2rem; font-weight: 700; color: var(--primary-color); }
+        .add-to-cart-btn { display: block; width: 100%; padding: 0.75rem; margin-top: 1rem; background-color: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        
+        .checkout-success-modal { display: flex; justify-content: center; align-items: center; }
+        .success-animation { text-align: center; }
+        .checkmark { width: 100px; height: 100px; border-radius: 50%; display: block; stroke-width: 4; stroke: #4bb71b; stroke-miterlimit: 10; margin: 10% auto; box-shadow: inset 0px 0px 0px #4bb71b; animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both; }
+        .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 4; stroke-miterlimit: 10; stroke: #4bb71b; fill: none; animation: stroke .6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+        .checkmark__check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke .3s cubic-bezier(0.65, 0, 0.45, 1) .8s forwards; }
+        @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+        @keyframes scale { 0%, 100% { transform: none; } 50% { transform: scale3d(1.1, 1.1, 1); } }
+        @keyframes fill { 100% { box-shadow: inset 0px 0px 0px 50px #4bb71b; } }
+        .success-animation h2 { color: #4bb71b; font-size: 1.8rem; margin-top: 1rem; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; z-index: 2000; }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+        .modal-content { background: var(--surface-color); padding: 2rem; border-radius: var(--border-radius); box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 90%; max-width: 450px; position: relative; transform: scale(0.9); transition: transform 0.3s; }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        .close-modal-btn { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #aaa; }
+        .auth-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem; }
+        .tab-btn { flex: 1; padding: 0.8rem; border: none; background: none; cursor: pointer; font-size: 1rem; font-weight: 500; color: var(--secondary-color); border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+        .auth-form { display: none; }
+        .auth-form.active { display: flex; flex-direction: column; gap: 1rem; animation: fadeInUp 0.4s; }
+        .auth-form h2 { margin-bottom: 1rem; text-align: center; font-size: 1.5rem; }
+        .auth-form input { padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 4px; }
+        .btn-primary { padding: 0.8rem; background: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        .cart-modal-content { max-width: 600px; }
+        .cart-items-container { max-height: 40vh; overflow-y: auto; margin-bottom: 1.5rem; }
+        .cart-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border-color); }
+        .cart-item-image { width: 60px; height: 60px; border-radius: var(--border-radius); object-fit: cover; }
+        .cart-item-info { flex-grow: 1; }
+        .cart-item-name { font-weight: 600; }
+        .cart-item-price { color: var(--secondary-color); font-size: 0.9rem; }
+        .remove-item-btn { background: #dc3545; color: white; border: none; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; font-weight: bold; }
+        .cart-summary { border-top: 2px solid var(--border-color); padding-top: 1rem; }
+        .cart-total { display: flex; justify-content: space-between; font-size: 1.2rem; margin-bottom: 1.5rem; }
+        .flying-img { position: fixed; z-index: 3000; border-radius: 20%; transition: all 0.7s cubic-bezier(0.5, 0, 1, 0.5); opacity: 1; }
+        #notification-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 4000; display: flex; flex-direction: column; gap: 0.5rem; }
+        .toast { background-color: var(--surface-color); padding: 1rem 1.5rem; border-radius: var(--border-radius); box-shadow: var(--shadow); display: flex; align-items: center; gap: 1rem; border-left: 5px solid; animation: slideInRight 0.4s ease-out; }
+        .toast.closing { animation: fadeOut 0.5s ease-in forwards; }
+        .toast.success { border-color: #198754; }
+        .toast.info { border-color: var(--primary-color); }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        @media (max-width: 992px) { .main-content-area { grid-template-columns: 1fr; } .sidebar { position: static; max-height: none; overflow-y: visible; order: -1; } }
+        @media (max-width: 768px) { .search-bar { display: none; } }
+    </style>
+</head>
+<body>
+
+    <div id="preloader"><div class="spinner"></div></div>
+
+    <header class="main-header">
+        <div class="container">
+
+            <div class="social-icons">
+                        <a href="beranda.html" aria-label="house"><i class="fa-solid fa-house"></i></a>
+                    </div>
+
+
+
+            <a href="#" class="logo">Blue<span>Threads</span>.</a>
+            <div class="search-bar"><input type="text" id="search-input" placeholder="Search"><i class="fas fa-search search-icon"></i></div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#" id="cart-nav-link"><i class="fas fa-shopping-cart"></i> <span id="cart-count">0</span></a></li>
+                    <li id="auth-container"><a href="#" id="auth-link"><i class="fas fa-user"></i> Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-content-area container">
+        <aside class="sidebar">
+            <div class="sidebar-inner">
+
+                <div class="sidebar-widget">
+                    <div class="hero-banner">
+                        <img src="images/toko distro 2.jpg" alt="Model Baju Baru">
+                    </div>
+                    <h3 class="welcome-text">Selamat Datang di <strong>BlueThreads</strong></h3>
+                    <div class="info-line">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Bogor, Jawa Barat (Buka 10.00 - 21.00)</span>
+                    </div>
+                    <div class="promo-highlight">
+                        Gratis ongkir min. belanja Rp 150k 🚚
+                    </div>
+                    <div class="social-icons">
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+
+
+
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">Kategori</h3>
+                    <ul class="category-list" id="category-filter">
+                        <li><a href="#" data-category="all" class="active">Semua Kategori</a></li>
+                        <li><a href="#" data-category="Kaos">Kaos</a></li>
+                        <li><a href="#" data-category="Jaket">Jaket</a></li>
+                        <li><a href="#" data-category="Celana">Celana</a></li>
+                        <li><a href="#" data-category="Dress">Dress</a></li>
+                        <li><a href="#" data-category="Sepatu">Sepatu</a></li>
+                        <li><a href="#" data-category="Aksesoris">Aksesoris</a></li>
+                    </ul>
+                </div>
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">Filter</h3>
+                    <div id="filters-container">
+                        <div class="filter-group">
+                            <h4>Harga</h4>
+                            <label><input type="radio" name="harga" value="all" checked> Semua</label>
+                            <label><input type="radio" name="harga" value="0-100000"> Rp 0 - Rp 100.000</label>
+                            <label><input type="radio" name="harga" value="100001-300000"> Rp 100.001 - Rp 300.000</label>
+                            <label><input type="radio" name="harga" value="300001-9999999"> Di atas Rp 300.000</label>
+                        </div>
+                        <div class="filter-group">
+                            <h4>Ukuran</h4>
+                            <label><input type="checkbox" value="S"> S</label>
+                            <label><input type="checkbox" value="M"> M</label>
+                            <label><input type="checkbox" value="L"> L</label>
+                            <label><input type="checkbox" value="XL"> XL</label>
+                            <label><input type="checkbox" value="XXL"> XXL</label>
+                        </div>
+                        <div class="filter-group">
+                            <h4>Warna</h4>
+                            <div class="filter-colors">
+                                <span class="color-swatch" data-color="hitam" style="background-color: black;"></span>
+                                <span class="color-swatch" data-color="putih" style="background-color: #f1f1f1; border: 1px solid #ccc"></span>
+                                <span class="color-swatch" data-color="biru" style="background-color: #1d3557;"></span>
+                                <span class="color-swatch" data-color="merah" style="background-color: #e63946;"></span>
+                                <span class="color-swatch" data-color="hijau" style="background-color: #2a9d8f;"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="sidebar-widget">
+                    <h3 class="widget-title">Menu Promo</h3>
+                    <ul class="promo-list" id="promo-filter">
+                        <li><a href="#" data-promo="diskon">🔥 Produk Diskon</a></li>
+                        <li><a href="#" data-promo="terlaris">⭐ Produk Terlaris</a></li>
+                        <li><a href="#" data-promo="terbaru">✨ Produk Terbaru</a></li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+        <main class="product-grid-container">
+            <h2 id="page-title">Semua Produk</h2>
+            <div class="product-grid" id="product-grid"></div>
+        </main>
+    </div>
+    
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <div class="auth-tabs"><button class="tab-btn active" data-form="login">Sign In</button><button class="tab-btn" data-form="signup">Sign Up</button></div>
+            <div class="auth-form-container">
+                <form id="login-form" class="auth-form active"><h2>Selamat Datang!</h2><input type="text" id="login-username" placeholder="Username" required><input type="password" placeholder="Password" required><button type="submit" class="btn-primary">Login</button></form>
+                <form id="signup-form" class="auth-form"><h2>Buat Akun</h2><input type="text" id="signup-username" placeholder="Username" required><input type="email" placeholder="Email" required><input type="password" placeholder="Password" required><button type="submit" class="btn-primary">Daftar</button></form>
+            </div>
+        </div>
+    </div>
+    <div id="cart-modal" class="modal-overlay">
+        <div class="modal-content cart-modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <h2><i class="fas fa-shopping-cart"></i> Keranjang Anda</h2>
+            <div id="cart-items" class="cart-items-container"></div>
+            <div class="cart-summary"><div class="cart-total"><strong>Total Harga:</strong><span id="cart-total-price">Rp 0</span></div><button id="checkout-btn" class="btn-primary">Checkout</button></div>
+        </div>
+    </div>
+    <div id="checkout-success-modal" class="modal-overlay checkout-success-modal">
+        <div class="success-animation">
+            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>
+            <h2>Checkout Berhasil!</h2>
+        </div>
+    </div>
+    <div id="notification-container"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const products = [
+                { id: 1, name: 'Kaos "Wave"', category: 'Kaos', price: 95000, image: 'images/kaos rise blue.jpg', size: ['S', 'M', 'L'], color: ['biru', 'putih'], isOnSale: true, isBestSeller: true, isNew: false },
+                { id: 2, name: 'Jaket "Essential"', category: 'Jaket', price: 350000, image: 'images/hoodie skeleton red.jpg', size: ['M', 'L', 'XL'], color: ['hitam'], isOnSale: false, isBestSeller: true, isNew: false },
+                { id: 3, name: 'Topi "Snapback"', category: 'Aksesoris', price: 120000, image: 'images/topi R.jpg', size: ['All'], color: ['hitam', 'white'], isOnSale: false, isBestSeller: false, isNew: true },
+                { id: 4, name: 'Kaos "Basic"', category: 'Kaos', price: 80000, image: 'images/kaos polos hitam.jpg', size: ['S', 'M', 'L', 'XL', 'XXL'], color: ['hitam'], isOnSale: true, isBestSeller: false, isNew: false },
+                { id: 5, name: 'Celana "Cargo"', category: 'Celana', price: 280000, image: 'images/cargo pants.jpg', size: ['M', 'L'], color: ['hitam'], isOnSale: false, isBestSeller: true, isNew: false },
+                { id: 6, name: 'Dress "Summer"', category: 'Dress', price: 250000, image: 'images/dress.jpg', size: ['S', 'M'], color: ['merah', 'hitam'], isOnSale: true, isBestSeller: false, isNew: true },
+                { id: 7, name: 'Sepatu "Canvas"', category: 'Sepatu', price: 320000, image: 'images/sepatu nike white.jpg', size: ['40', '41', '42'], color: ['putih'], isOnSale: false, isBestSeller: true, isNew: false },
+                { id: 8, name: 'Jaket "Bomber"', category: 'Jaket', price: 450000, image: 'images/jaket redbull.jpg', size: ['L', 'XL'], color: ['merah', 'hitam'], isOnSale: false, isBestSeller: false, isNew: true },
+                { id: 9, name: 'Jaket "Bomber"', category: 'Jaket', price: 450000, image: 'images/jaket shinigami red.jpg', size: ['L', 'XL'], color: ['merah', 'hitam'], isOnSale: false, isBestSeller: false, isNew: true },
+                { id: 10, name: 'Jaket "Bomber"', category: 'Jaket', price: 450000, image: 'images/celana jeans white.jpg', size: ['L', 'XL'], color: ['putih', 'hitam'], isOnSale: false, isBestSeller: false, isNew: true },
+                { id: 11, name: 'Jaket "Bomber"', category: 'Jaket', price: 450000, image: 'images/tas kred blue.jpg', size: ['L', 'XL'], color: ['putih', 'hitam'], isOnSale: false, isBestSeller: false, isNew: true },
+                { id: 12, name: 'Jaket "Bomber"', category: 'Jaket', price: 450000, image: 'images/tas gucci.jpg', size: ['L', 'XL'], color: ['putih', 'hitam'], isOnSale: false, isBestSeller: false, isNew: true },
+                { id: 13, name: 'Jaket "Bomber"', category: 'Jaket', price: 450000, image: 'images/kacamata hitam.jpg', size: ['L', 'XL'], color: ['putih', 'hitam'], isOnSale: false, isBestSeller: false, isNew: true },
+                { id: 14, name: 'Jaket "Bomber"', category: 'Jaket', price: 450000, image: 'images/dasi.jpg', size: ['L', 'XL'], color: ['putih', 'hitam'], isOnSale: false, isBestSeller: false, isNew: true },
+                { id: 15, name: 'Jaket "Bomber"', category: 'Jaket', price: 450000, image: 'images/jam tangan rolex.jpg', size: ['L', 'XL'], color: ['putih', 'hitam'], isOnSale: false, isBestSeller: false, isNew: true },
+            ];
+
+            let cart = []; let wishlist = [];
+            let state = { isLoggedIn: false, currentUser: null, filters: { searchTerm: '', category: 'all', price: 'all', sizes: [], colors: [], promo: null }};
+
+            const dom = {
+                preloader: document.getElementById('preloader'), productGrid: document.getElementById('product-grid'), authModal: document.getElementById('auth-modal'), authContainer: document.getElementById('auth-container'), cartNavLink: document.getElementById('cart-nav-link'), cartModal: document.getElementById('cart-modal'), cartItemsContainer: document.getElementById('cart-items'), cartTotalPriceEl: document.getElementById('cart-total-price'), cartCountEl: document.getElementById('cart-count'), notificationContainer: document.getElementById('notification-container'), categoryFilter: document.getElementById('category-filter'), pageTitle: document.getElementById('page-title'), filtersContainer: document.getElementById('filters-container'), promoFilter: document.getElementById('promo-filter'), searchInput: document.getElementById('search-input'), checkoutSuccessModal: document.getElementById('checkout-success-modal'), checkoutBtn: document.getElementById('checkout-btn'),
+            };
+            
+            const formatRupiah = num => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+            const openModal = modal => modal.classList.add('show');
+            const closeModal = modal => modal.classList.remove('show');
+
+            const renderProducts = () => {
+                let filteredProducts = [...products];
+                const term = state.filters.searchTerm.toLowerCase();
+                
+                if (term) { filteredProducts = filteredProducts.filter(p => p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term)); }
+                
+                if (state.filters.promo) {
+                    if (state.filters.promo === 'diskon') filteredProducts = filteredProducts.filter(p => p.isOnSale);
+                    if (state.filters.promo === 'terlaris') filteredProducts = filteredProducts.filter(p => p.isBestSeller);
+                    if (state.filters.promo === 'terbaru') filteredProducts = filteredProducts.filter(p => p.isNew);
+                } else if (state.filters.category !== 'all') { filteredProducts = filteredProducts.filter(p => p.category === state.filters.category); }
+                
+                if (state.filters.price !== 'all') { const [min, max] = state.filters.price.split('-').map(Number); filteredProducts = filteredProducts.filter(p => p.price >= min && p.price <= max); }
+                if (state.filters.sizes.length > 0) { filteredProducts = filteredProducts.filter(p => state.filters.sizes.some(size => p.size.includes(size))); }
+                if (state.filters.colors.length > 0) { filteredProducts = filteredProducts.filter(p => state.filters.colors.some(color => p.color.includes(color))); }
+
+                dom.productGrid.innerHTML = '';
+                if (filteredProducts.length === 0) {
+                    dom.productGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; padding: 3rem 0;">Produk tidak ditemukan.</p>';
+                } else {
+                    filteredProducts.forEach(product => {
+                        const isLoved = wishlist.includes(product.id);
+                        const card = document.createElement('div');
+                        card.className = 'product-card';
+                        card.innerHTML = `<div class="product-image-container"><img src="${product.image}" alt="${product.name}" class="product-image">${product.isOnSale ? '<span class="product-badge">Diskon!</span>' : ''}<div class="wishlist-btn ${isLoved ? 'loved' : ''}" data-id="${product.id}"><i class="fas fa-heart"></i></div></div><div class="product-info"><h3 class="product-name">${product.name}</h3><p class="product-price">${formatRupiah(product.price)}</p><button class="add-to-cart-btn" data-id="${product.id}">+ Keranjang</button></div>`;
+                        dom.productGrid.appendChild(card);
+                    });
+                }
+            };
+            
+            const renderCart = () => {
+                dom.cartItemsContainer.innerHTML = cart.length === 0 ? '<p style="text-align: center; color: #6c757d;">Keranjang masih kosong.</p>' : cart.map(item => `<div class="cart-item"><img src="${item.image}" alt="${item.name}" class="cart-item-image"><div class="cart-item-info"><p class="cart-item-name">${item.name} (x${item.quantity})</p><p class="cart-item-price">${formatRupiah(item.price)}</p></div><button class="remove-item-btn" data-id="${item.id}">&times;</button></div>`).join('');
+                const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                dom.cartTotalPriceEl.textContent = formatRupiah(total);
+                dom.cartCountEl.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            };
+            
+            const updateAuthUI = () => {
+                if (state.isLoggedIn) {
+                    dom.authContainer.innerHTML = `<a href="#" id="auth-link"><div class="profile-pic"><i class="fas fa-user"></i></div><span>Halo, ${state.currentUser}</span></a><div class="account-dropdown"><ul><li><a href="#"><i class="fas fa-history"></i> Riwayat Pesanan</a></li><li><a href="#"><i class="fas fa-heart"></i> Wishlist</a></li><li><a href="#"><i class="fas fa-question-circle"></i> Bantuan / FAQ</a></li></ul></div>`;
+                } else {
+                    dom.authContainer.innerHTML = `<a href="#" id="auth-link"><i class="fas fa-user"></i> Login</a>`;
+                }
+            };
+            
+            const showNotification = (message, type = 'info') => {
+                const toast = document.createElement('div');
+                const icon = type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `<i class="fas ${icon} toast-icon"></i> <p>${message}</p>`;
+                dom.notificationContainer.appendChild(toast);
+                setTimeout(() => { toast.classList.add('closing'); toast.addEventListener('animationend', () => toast.remove()); }, 3000);
+            };
+            
+            const flyToCartAnimation = (buttonEl) => {
+                const img = buttonEl.closest('.product-card').querySelector('.product-image');
+                const flyingImg = img.cloneNode();
+                const imgRect = img.getBoundingClientRect();
+                const cartRect = dom.cartNavLink.getBoundingClientRect();
+                flyingImg.classList.add('flying-img');
+                flyingImg.style.cssText = `top: ${imgRect.top}px; left: ${imgRect.left}px; width: ${imgRect.width}px; height: ${imgRect.height}px;`;
+                document.body.appendChild(flyingImg);
+                requestAnimationFrame(() => { flyingImg.style.cssText += `top: ${cartRect.top + 10}px; left: ${cartRect.left + 20}px; width: 30px; height: 30px; opacity: 0;`; });
+                setTimeout(() => flyingImg.remove(), 700);
+            };
+
+            window.addEventListener('load', () => { dom.preloader.classList.add('hidden'); document.body.classList.add('loaded'); });
+            
+            document.querySelectorAll('.modal-overlay').forEach(modal => { modal.addEventListener('click', e => { if (e.target.classList.contains('modal-overlay') || e.target.classList.contains('close-modal-btn')) closeModal(modal); }); });
+            
+            dom.authContainer.addEventListener('click', e => { e.preventDefault(); if (!state.isLoggedIn) openModal(dom.authModal); });
+            dom.cartNavLink.addEventListener('click', e => { e.preventDefault(); openModal(dom.cartModal); });
+            
+            dom.authModal.addEventListener('click', e => { if (e.target.classList.contains('tab-btn')) { dom.authModal.querySelector('.tab-btn.active').classList.remove('active'); dom.authModal.querySelector('.auth-form.active').classList.remove('active'); e.target.classList.add('active'); dom.authModal.querySelector(`#${e.target.dataset.form}-form`).classList.add('active'); } });
+            
+            const handleAuth = e => { e.preventDefault(); const username = e.target.querySelector('input[type="text"]').value; state.isLoggedIn = true; state.currentUser = username; updateAuthUI(); closeModal(dom.authModal); e.target.reset(); showNotification(`Selamat datang, ${username}!`, 'success'); };
+            document.getElementById('login-form').addEventListener('submit', handleAuth);
+            document.getElementById('signup-form').addEventListener('submit', handleAuth);
+            
+            dom.productGrid.addEventListener('click', e => {
+                const btn = e.target.closest('.add-to-cart-btn');
+                const wishlistBtn = e.target.closest('.wishlist-btn');
+                if (btn) {
+                    const id = parseInt(btn.dataset.id);
+                    const product = products.find(p => p.id === id);
+                    const cartItem = cart.find(item => item.id === id);
+                    if (cartItem) { cartItem.quantity++; } else { cart.push({ ...product, quantity: 1 }); }
+                    renderCart(); flyToCartAnimation(btn); showNotification(`${product.name} ditambahkan!`);
+                }
+                if (wishlistBtn) {
+                    const id = parseInt(wishlistBtn.dataset.id);
+                    if (wishlist.includes(id)) { wishlist = wishlist.filter(wishId => wishId !== id); showNotification('Dihapus dari wishlist'); } else { wishlist.push(id); showNotification('Ditambahkan ke wishlist!', 'success'); }
+                    renderProducts();
+                }
+            });
+            
+            dom.cartItemsContainer.addEventListener('click', e => { if (e.target.classList.contains('remove-item-btn')) { cart = cart.filter(item => item.id !== parseInt(e.target.dataset.id)); renderCart(); } });
+            
+            dom.checkoutBtn.addEventListener('click', () => { if (cart.length === 0) { showNotification('Keranjang Anda kosong!', 'info'); return; } closeModal(dom.cartModal); openModal(dom.checkoutSuccessModal); setTimeout(() => { closeModal(dom.checkoutSuccessModal); showNotification('Terima kasih telah berbelanja!', 'success'); cart = []; renderCart(); }, 2500); });
+            
+            const resetFiltersAndPromo = (options = {}) => { if (options.clearPromo) { state.filters.promo = null; dom.promoFilter.querySelectorAll('a').forEach(a => a.classList.remove('active')); } if (options.clearCategory) { state.filters.category = 'all'; const currentActive = dom.categoryFilter.querySelector('a.active'); if (currentActive) currentActive.classList.remove('active'); dom.categoryFilter.querySelector('a[data-category="all"]').classList.add('active'); } };
+            
+            dom.filtersContainer.addEventListener('change', e => {
+                resetFiltersAndPromo({ clearPromo: true });
+                if (e.target.name === 'harga') state.filters.price = e.target.value;
+                if (e.target.type === 'checkbox') { const value = e.target.value; if (e.target.checked) { state.filters.sizes.push(value); } else { state.filters.sizes = state.filters.sizes.filter(size => size !== value); } }
+                renderProducts();
+            });
+            dom.filtersContainer.querySelector('.filter-colors').addEventListener('click', e => { if (e.target.classList.contains('color-swatch')) { resetFiltersAndPromo({ clearPromo: true }); e.target.classList.toggle('active'); const color = e.target.dataset.color; if (state.filters.colors.includes(color)) { state.filters.colors = state.filters.colors.filter(c => c !== color); } else { state.filters.colors.push(color); } renderProducts(); } });
+            dom.promoFilter.addEventListener('click', e => { e.preventDefault(); if (e.target.tagName === 'A') { state.filters.promo = e.target.dataset.promo; dom.pageTitle.textContent = e.target.textContent; resetFiltersAndPromo({ clearCategory: true }); renderProducts(); } });
+            dom.categoryFilter.addEventListener('click', e => { e.preventDefault(); if (e.target.tagName === 'A') { resetFiltersAndPromo({ clearPromo: true }); state.filters.category = e.target.dataset.category; dom.pageTitle.textContent = e.target.textContent; const currentActive = dom.categoryFilter.querySelector('a.active'); if(currentActive) currentActive.classList.remove('active'); e.target.classList.add('active'); renderProducts(); } });
+            dom.searchInput.addEventListener('input', e => { state.filters.searchTerm = e.target.value; renderProducts(); });
+            
+            renderProducts(); renderCart(); updateAuthUI();
+        });
+    </script>
+</body>
+</html>
